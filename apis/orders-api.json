@@ -16,7 +16,7 @@
       },
       "description": "Order management API, managed with Tyk Sync (GitOps).",
       "title": "Orders API",
-      "version": "1.1.0"
+      "version": "1.0.0"
     },
     "openapi": "3.0.3",
     "paths": {
@@ -51,7 +51,7 @@
             "add": [
               {
                 "name": "X-Orders-Api-Version",
-                "value": "1.1.0"
+                "value": "1.0.0"
               }
             ],
             "enabled": true
