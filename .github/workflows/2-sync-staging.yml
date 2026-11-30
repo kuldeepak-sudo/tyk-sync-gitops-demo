@@ -23,7 +23,7 @@ jobs:
       name: staging
       url: ${{ vars.TYK_DASHBOARD_UI }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: tyk-sync sync → staging Dashboard
         run: |

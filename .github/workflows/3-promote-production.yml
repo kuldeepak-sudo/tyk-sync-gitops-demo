@@ -24,7 +24,7 @@ jobs:
     steps:
       - id: sha
         run: echo "sha=${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { ref: '${{ steps.sha.outputs.sha }}' }
       - name: Staging serves the version we are about to promote
         run: ./.github/smoke-test.sh "${{ vars.TYK_GATEWAY_URL }}" "${{ secrets.TYK_API_KEY }}"
@@ -37,7 +37,7 @@ jobs:
       name: production          # required reviewer: the run pauses here for approval
       url: ${{ vars.TYK_DASHBOARD_UI }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { ref: '${{ needs.verify-staging.outputs.sha }}' }
 
       - name: tyk-sync sync → production Dashboard

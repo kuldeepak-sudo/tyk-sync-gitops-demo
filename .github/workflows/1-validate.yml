@@ -15,7 +15,7 @@ jobs:
     env:
       SPECTRAL: docker run --rm --platform linux/amd64 -v ${{ github.workspace }}:/work -w /work stoplight/spectral:6.15.0 lint --fail-severity error
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Lint APIs (rules/api-rules.yaml)
         run: |
