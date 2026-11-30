@@ -1,0 +1,54 @@
+{
+  "id": "orders-standard",
+  "name": "Orders - Standard plan",
+  "org_id": "6b0d219f223e920001f0a5e6",
+  "rate": 10,
+  "per": 10,
+  "quota_max": -1,
+  "quota_renewal_rate": 0,
+  "throttle_interval": 0,
+  "throttle_retry_limit": 0,
+  "max_query_depth": 0,
+  "access_rights": {
+    "ordersapiv1": {
+      "api_name": "Orders API",
+      "api_id": "ordersapiv1",
+      "versions": [
+        "Default"
+      ],
+      "allowed_urls": [],
+      "restricted_types": [],
+      "allowed_types": [],
+      "limit": {
+        "rate": 0,
+        "per": 0,
+        "throttle_interval": 0,
+        "throttle_retry_limit": 0,
+        "max_query_depth": 0,
+        "quota_max": 0,
+        "quota_renews": 0,
+        "quota_remaining": 0,
+        "quota_renewal_rate": 0
+      },
+      "field_access_rights": [],
+      "disable_introspection": false,
+      "allowance_scope": ""
+    }
+  },
+  "hmac_enabled": false,
+  "enable_http_signature_validation": false,
+  "active": true,
+  "is_inactive": false,
+  "tags": [],
+  "key_expires_in": 0,
+  "partitions": {
+    "quota": false,
+    "rate_limit": false,
+    "complexity": false,
+    "acl": false,
+    "per_api": false
+  },
+  "meta_data": {},
+  "graphql_access_rights": null,
+  "smoothing": null
+}

@@ -1,0 +1,8 @@
+# Policy governance rules, checked on every pull request (Spectral).
+# Applied to Tyk security policy files under policies/ (Tyk Sync format).
+rules:
+  policy-must-rate-limit:
+    description: Every security policy must set a rate limit (rate > 0).
+    severity: error
+    given: $
+    then: { field: rate, function: truthy }

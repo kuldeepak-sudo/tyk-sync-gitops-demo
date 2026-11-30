@@ -1,0 +1,26 @@
+# API governance rules, checked on every pull request (Spectral).
+# Applied to Tyk OAS API files under apis/ (Tyk Sync format).
+rules:
+  api-must-require-auth:
+    description: Every API must have authentication enabled (no keyless APIs).
+    severity: error
+    given: $.oas.x-tyk-api-gateway.server.authentication
+    then: { field: enabled, function: truthy }
+
+  api-listen-path-versioned:
+    description: Listen path must be versioned, e.g. /orders/v1/
+    severity: error
+    given: $.oas.x-tyk-api-gateway.server.listenPath.value
+    then: { function: pattern, functionOptions: { match: "^/[a-z0-9-]+/v[0-9]+/$" } }
+
+  api-owner-contact:
+    description: Every API must name an owning team (info.contact.email).
+    severity: error
+    given: $.oas.info
+    then: { field: contact.email, function: truthy }
+
+  api-upstream-internal-only:
+    description: Upstream must be an internal service, not a public internet host.
+    severity: warn
+    given: $.oas.x-tyk-api-gateway.upstream.url
+    then: { function: pattern, functionOptions: { notMatch: "^https?://[^/]*\\.(com|net|org|io)(/|$)" } }

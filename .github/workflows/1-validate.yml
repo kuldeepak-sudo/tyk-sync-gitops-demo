@@ -1,0 +1,31 @@
+# 1. Validate API configurations against the governance rulesets.
+#    Runs on every pull request to main (a required check: red = cannot merge),
+#    and is reused by workflow 2 before anything is synced to staging.
+name: 1 · Validate API config
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_call:
+
+jobs:
+  lint:
+    name: Lint against API rulesets
+    runs-on: [self-hosted, tyk-local]
+    env:
+      SPECTRAL: docker run --rm --platform linux/amd64 -v ${{ github.workspace }}:/work -w /work stoplight/spectral:6.15.0 lint --fail-severity error
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lint APIs (rules/api-rules.yaml)
+        run: |
+          $SPECTRAL -r rules/api-rules.yaml -f github-actions apis/*.json || true   # inline PR annotations
+          $SPECTRAL -r rules/api-rules.yaml apis/*.json
+
+      - name: Lint policies (rules/policy-rules.yaml)
+        run: |
+          $SPECTRAL -r rules/policy-rules.yaml -f github-actions policies/*.json || true
+          $SPECTRAL -r rules/policy-rules.yaml policies/*.json
+
+      - name: Tyk Sync dry run (parse .tyk.json and every file, no Dashboard)
+        run: docker run --rm -v ${{ github.workspace }}:/repo tykio/tyk-sync:v2.1.0 sync --test -d http://dry-run -p /repo

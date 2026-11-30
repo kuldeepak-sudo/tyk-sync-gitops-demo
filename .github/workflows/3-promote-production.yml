@@ -1,0 +1,49 @@
+# 3. Promote the configuration that is live in staging to PRODUCTION.
+#    Starts automatically after a successful staging sync and waits for a
+#    required reviewer on the "production" environment. Nobody pushes to prod by hand:
+#    the prod Dashboard secret only exists in this environment.
+name: 3 · Promote staging to production
+
+on:
+  workflow_run:
+    workflows: ['2 · Validate and sync to staging']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: production
+
+jobs:
+  verify-staging:
+    name: Verify staging runs this commit
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: [self-hosted, tyk-local]
+    environment: staging
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - id: sha
+        run: echo "sha=${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with: { ref: '${{ steps.sha.outputs.sha }}' }
+      - name: Staging serves the version we are about to promote
+        run: ./.github/smoke-test.sh "${{ vars.TYK_GATEWAY_URL }}" "${{ secrets.TYK_API_KEY }}"
+
+  promote:
+    name: Sync to production
+    needs: verify-staging
+    runs-on: [self-hosted, tyk-local]
+    environment:
+      name: production          # required reviewer: the run pauses here for approval
+      url: ${{ vars.TYK_DASHBOARD_UI }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ needs.verify-staging.outputs.sha }}' }
+
+      - name: tyk-sync sync → production Dashboard
+        run: |
+          docker run --rm -v ${{ github.workspace }}:/repo tykio/tyk-sync:v2.1.0 sync \
+            -d "${{ vars.TYK_DASHBOARD_URL }}" -s "${{ secrets.TYK_DASHBOARD_SECRET }}" -p /repo
+
+      - name: Smoke test production gateway
+        run: ./.github/smoke-test.sh "${{ vars.TYK_GATEWAY_URL }}" "${{ secrets.TYK_API_KEY }}"

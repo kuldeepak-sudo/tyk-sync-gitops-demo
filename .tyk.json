@@ -1,0 +1,9 @@
+{
+  "type": "apidef",
+  "files": [
+    { "file": "apis/orders-api.json", "oas": {} }
+  ],
+  "policies": [
+    { "file": "policies/orders-standard.json" }
+  ]
+}

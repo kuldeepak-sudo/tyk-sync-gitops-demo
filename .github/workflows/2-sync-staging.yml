@@ -1,0 +1,34 @@
+# 2. Validate, then sync main to the STAGING Tyk environment.
+#    Runs automatically when a pull request is merged to main.
+#    `tyk-sync sync` makes the Staging org match Git exactly: create, update and delete.
+name: 2 · Validate and sync to staging
+
+on:
+  push:
+    branches: [main]
+    paths: ['apis/**', 'policies/**', '.tyk.json']
+  workflow_dispatch:
+
+concurrency: staging
+
+jobs:
+  validate:
+    uses: ./.github/workflows/1-validate.yml
+
+  sync-staging:
+    name: Sync to staging
+    needs: validate
+    runs-on: [self-hosted, tyk-local]
+    environment:
+      name: staging
+      url: ${{ vars.TYK_DASHBOARD_UI }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: tyk-sync sync → staging Dashboard
+        run: |
+          docker run --rm -v ${{ github.workspace }}:/repo tykio/tyk-sync:v2.1.0 sync \
+            -d "${{ vars.TYK_DASHBOARD_URL }}" -s "${{ secrets.TYK_DASHBOARD_SECRET }}" -p /repo
+
+      - name: Smoke test staging gateway
+        run: ./.github/smoke-test.sh "${{ vars.TYK_GATEWAY_URL }}" "${{ secrets.TYK_API_KEY }}"
